@@ -1,0 +1,11 @@
+target-version = "py311"
+line-length = 100
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "RUF"]
+# FastAPI uses Query()/Depends() calls in parameter defaults by design.
+ignore = ["B008"]
+
+[lint.per-file-ignores]
+# DATABASE_URL must be set before the FastAPI app is imported.
+"backend/tests/conftest.py" = ["E402"]

@@ -1,0 +1,42 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Local database (embedded PostgreSQL for development)
+.pgdata/
+dbdata/
+*.sql.gz
+
+# Tooling / OS
+.DS_Store
+Thumbs.db
+.vercel/
+render-cli/
+playwright-report/
+test-results/
+*.log
+tmp/
+.tmp/
+
+# Screenshots are deliverables - keep them
+!docs/screenshots/*.png

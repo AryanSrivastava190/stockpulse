@@ -15,7 +15,7 @@ import CancellationCard from './components/CancellationCard'
 import DecliningTable from './components/DecliningTable'
 import Footer from './components/Footer'
 import DashboardSkeleton from './components/DashboardSkeleton'
-import { loadDashboard, loadMeta } from './lib/api'
+import { API_BASE, loadDashboard, loadMeta } from './lib/api'
 import {
   defaultFilters,
   filtersFromUrl,
@@ -91,7 +91,7 @@ function MetaErrorScreen({ message, onRetry }) {
             'Start the FastAPI server, confirm PostgreSQL is running, then retry.'}
         </p>
         <p className="mt-3 rounded-lg bg-sand-100 px-3 py-2 text-[10px] text-ink-soft">
-          Expected API · http://localhost:8000/api/health
+          Expected API · {`${API_BASE || window.location.origin}/api/health`}
         </p>
         <button type="button" onClick={onRetry} className="btn btn-dark mt-5">
           <RefreshCw size={13} /> Retry connection

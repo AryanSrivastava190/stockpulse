@@ -17,12 +17,12 @@ the numbers and draws charts.
 | FastAPI analytics API | 15/15 integration tests passing |
 | React dashboard | Build and ESLint pass; desktop + mobile verified in Edge |
 | Data quality suite | 29/29 validation checks passing |
-| Public hosted deployment | **Not live yet** — requires database + hosting credentials |
+| Public hosted deployment | **Live** — [dashboard](https://stockpulse-one-flax.vercel.app) · [API health](https://stockpulse-api-prod.onrender.com/api/health) |
 
-The implementation is complete and runs locally. A public URL has intentionally
-not been claimed: provisioning Neon/Supabase/Render requires account credentials
-that are not available in this environment. Deployment configs and the exact
-remaining steps are included below.
+The production dashboard is live on Vercel, backed by FastAPI on Render and Neon
+PostgreSQL. The hosted database was seeded from the same deterministic dataset
+and passes all 29 validation checks; the live dashboard was re-verified in
+desktop and mobile Edge sessions.
 
 ## What it does
 
@@ -237,19 +237,31 @@ More detail: [docs/schema.md](docs/schema.md) ·
 
 ### Database (Neon, Supabase, Render PostgreSQL, or any managed Postgres)
 
+The live deployment uses Neon PostgreSQL. To reproduce it:
+
 1. Create an empty PostgreSQL database.
 2. Apply `sql/01_schema.sql`, `sql/02_indexes.sql`, `sql/03_seed.sql` in order.
-3. Use the pooled connection string and keep SSL enabled (`sslmode=require`).
-4. Set it as `DATABASE_URL` on the API service.
+3. Use the pooled connection string for the API and the direct/unpooled string
+   for schema/seed operations. Keep SSL enabled (`sslmode=require`).
+4. Set the pooled URL as `DATABASE_URL` on the API service.
+
+The production database currently reports **29/29** checks passing from
+`sql/04_validation.sql`.
 
 ### API (Render blueprint included)
 
-`render.yaml` provisions a Python web service rooted at `backend` with health
-check `/api/health`. Set the secret environment variables:
+The live API is the Render service **`stockpulse-api-prod`**:
+
+- API: <https://stockpulse-api-prod.onrender.com>
+- Health: <https://stockpulse-api-prod.onrender.com/api/health>
+- Swagger UI: <https://stockpulse-api-prod.onrender.com/docs>
+
+`render.yaml` provides the equivalent Python service rooted at `backend` with
+health check `/api/health`. Set the secret environment variables:
 
 ```
 DATABASE_URL=postgresql://...   # pooled managed Postgres URL
-CORS_ORIGINS=https://<your-frontend-domain>
+CORS_ORIGINS=https://stockpulse-one-flax.vercel.app
 ```
 
 Alternatively build `backend/Dockerfile` and deploy it anywhere that runs
@@ -257,17 +269,19 @@ containers.
 
 ### Frontend (Vercel, Netlify, etc.)
 
+The live dashboard is <https://stockpulse-one-flax.vercel.app>, hosted on Vercel.
+
 - Root directory: `frontend`
 - Build command: `npm run build`
 - Output directory: `dist`
-- Environment variable: `VITE_API_URL=https://<your-api-domain>`
+- Environment variable: `VITE_API_URL=https://stockpulse-api-prod.onrender.com`
 
-Add the final frontend origin to `CORS_ORIGINS` on the API, redeploy, and verify
-`/api/health` and the dashboard before publishing URLs.
+`CORS_ORIGINS` on the API allows the Vercel production origin plus local
+development origins. Verify `/api/health` and the dashboard after any redeploy.
 
-**Current deployment status:** configs are ready but no public deployment has
-been performed. The remaining prerequisites are credentials for a hosted
-PostgreSQL database and a hosting account/repository authorization.
+The Render service uses the free plan, so the API may spin down after inactivity;
+the first request after a quiet period can take up to a minute. The dashboard's
+retry action recovers without a page reload.
 
 ## Project structure
 
@@ -316,4 +330,6 @@ render.yaml
 - `sql/04_validation.sql`: 29/29 PASS.
 - Browser checks: zero console errors, all dashboard API calls succeed, no
   horizontal page overflow at 1600px or 390px, filters and URL state verified.
+- Hosted deployment: Neon seed validated 29/29, every API endpoint returned 200,
+  and the live Vercel dashboard passed desktop/mobile checks with working filters.
 - Screenshots in `docs/screenshots/` were captured from the running app.
